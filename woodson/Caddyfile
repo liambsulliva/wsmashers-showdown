@@ -6,6 +6,10 @@
  @site host wsmashers.liambsullivan.com
  handle @site {
   header X-Content-Type-Options nosniff
+  redir /admin /admin/ 308
+  handle /admin/* {
+   reverse_proxy editor:8090
+  }
   reverse_proxy showdown:8000 {
    header_up X-Forwarded-For {http.request.header.CF-Connecting-IP}
    header_up X-Forwarded-Proto https

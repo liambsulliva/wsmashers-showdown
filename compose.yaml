@@ -28,16 +28,30 @@ services:
       interval: 30s
       timeout: 5s
       start_period: 45s
+  editor:
+    <<: *isolation
+    build:
+      context: .
+      dockerfile: woodson/Dockerfile
+      args:
+        TUNNEL_UID: "${TUNNEL_UID}"
+    networks: [admin]
+    mem_limit: 192m
+    cpus: 0.5
+    volumes:
+      - ./admin.hashes:/run/secrets/admin:ro
+      - ./woodson/live:/editor/live:rw
+      - history:/editor/history
   proxy:
     <<: *isolation
     image: caddy:2-alpine
     user: "1000:1000"
     entrypoint: ["caddy","run","--config","/etc/caddy/Caddyfile","--adapter","caddyfile"]
     mem_limit: 128m
-    networks: [game, ingress]
+    networks: [game, ingress, admin]
     volumes:
       - ./woodson/Caddyfile:/etc/caddy/Caddyfile:ro
-    depends_on: [showdown]
+    depends_on: [showdown, editor]
   tunnel:
     <<: *isolation
     image: cloudflare/cloudflared:latest
@@ -49,12 +63,15 @@ services:
     mem_limit: 256m
     depends_on: [proxy]
 networks:
+  admin:
+    internal: true
   outbound: {}
   game:
     internal: true
   ingress:
     internal: true
 volumes:
+  history:
   logs:
   databases:
   config:

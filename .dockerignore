@@ -10,3 +10,6 @@ woodson/history
 *.html.tmp
 *.tsbuildinfo
 woodson/woodson.html
+
+admin.hashes
+**/node_modules

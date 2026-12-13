@@ -12,7 +12,7 @@ node preview.mts --offline > woodson.html
 
 Open the file in a browser. Search for a Pokémon, move, item or ability and select a row to toggle its league ban. Choose Download proposal. The file replaces all five lists. Check the diff against the current rules before publishing. The operator can also run `node preview.mts` and open http://127.0.0.1:4387/. Refreshing discards unsaved edits.
 
-The editor has no publishing route. Only a trusted operator with access to this directory should run the publisher.
+The offline editor has no publishing route. Only a trusted operator with access to this directory should run the publisher.
 
 ```sh
 node publish.mts < proposed.json
@@ -33,3 +33,9 @@ Run `npm ci` and `node build` in the repository root. From woodson, run `node --
 ## Deploy
 
 Save the dedicated connector token in tunnel.token in the repository root with mode 0600. Run `TUNNEL_UID=$(id -u) docker compose up -d --build` from the repository root. The game server has an internal network and a read-only mount for live rules. Caddy forwards requests for wsmashers.liambsullivan.com to the server. Set the Cloudflare published application to HTTP with proxy:8080 as the origin. The game uses the upstream Showdown client redirect. Keep the editor and the publisher private.
+
+## Admin access
+
+Visit https://wsmashers.liambsullivan.com/admin/ to sign in. The editor uses one-hour sessions. Publishing requires a matching revision. If another operator publishes first, refresh and review the changes again.
+
+Run `npm ci` in woodson before running `node --test admin.test.mts`. The service reads two independently salted bcrypt hashes at startup. To provision them, use `umask 077` and run `node hash.mts USER_FILE PASSWORD_FILE > ../admin.hashes` with two one-use input files. Delete the inputs immediately and keep the hashes out of Git and the build context. The editor keeps the last 32 revisions in its history volume.

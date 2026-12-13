@@ -75,3 +75,4 @@ pip-log.txt
 *.rdb
 /tunnel.token
 /woodson.html
+/admin.hashes

@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+	<head>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width,initial-scale=1" />
+		<title>Woodson Smashers | Sign in</title>
+		<style>
+			body {
+				background: #cbd9e7;
+				font:
+					14px Verdana,
+					Arial,
+					sans-serif;
+				color: #222;
+				margin: 0;
+			}
+			h1 {
+				background: linear-gradient(#edf3f8, #acbfd3);
+				margin: 0;
+				padding: 12px;
+				font: italic bold 22px Arial;
+				color: #294c72;
+				border-bottom: 1px solid #647d95;
+			}
+			form {
+				max-width: 320px;
+				margin: 48px auto;
+				background: #eef3f8;
+				border: 1px solid #899dae;
+				padding: 18px;
+			}
+			h2 {
+				font-size: 17px;
+				margin: 0 0 16px;
+				color: #294c72;
+			}
+			input,
+			button {
+				display: block;
+				margin: 6px 0 16px;
+				width: 100%;
+				box-sizing: border-box;
+				padding: 9px;
+				border: 1px solid #8896a4;
+				border-radius: 3px;
+				font-size: 16px;
+			}
+			button {
+				background: linear-gradient(white, #dedede);
+				cursor: pointer;
+				margin: 8px 0 0;
+			}
+			:focus-visible {
+				outline: 3px solid #125d9e;
+			}
+			p {
+				color: #872826;
+			}
+		</style>
+	</head>
+	<body>
+		<h1>Woodson Smashers</h1>
+		<form method="post" action="/admin/login">
+			<h2>Sign in to edit draft rules</h2>
+			<label
+				>Username<input name="username" autocomplete="username" required
+			/></label>
+			<label
+				>Password<input
+					type="password"
+					name="password"
+					autocomplete="current-password"
+					required
+			/></label>
+			<button>Sign in</button>
+		</form>
+	</body>
+</html>
