@@ -201,8 +201,13 @@ const render = () => {
 	}
 };
 const review = get("#review");
+review.onblur = () => review.removeAttribute("tabindex");
+review.onpointerdown = () => {
+	if (document.activeElement === review) review.blur();
+};
 get("#jump").onclick = (event) => {
 	event.preventDefault();
+	review.tabIndex = -1;
 	review.focus({ preventScroll: true });
 	review.scrollIntoView({ block: "nearest" });
 };
