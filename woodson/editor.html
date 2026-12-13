@@ -29,7 +29,7 @@
         padding: 8px 12px;
       }
       h1 {
-        font: bold italic 22px Arial;
+        font: bold 22px Arial;
         color: #294c72;
         margin: 0;
         letter-spacing: -0.6px;
@@ -205,15 +205,15 @@
       #review {
         display: flow-root;
         scroll-margin-top: 12px;
-        outline-offset: -1px;
+        outline-offset: -2px;
       }
       #review:focus {
-        outline: 1px solid #555;
-        background: #f8f8f8;
+        outline: 2px solid #125d9e;
       }
-      #review:focus #review-title {
-        background: linear-gradient(#dce9f6, #b4cce3);
-        color: #243f5a;
+      @media (forced-colors: active) {
+        #review:focus {
+          outline-color: Highlight;
+        }
       }
       aside > button,
       #review > button {
