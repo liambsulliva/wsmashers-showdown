@@ -73,6 +73,12 @@ test("requires a session and a current revision before publishing", async (t) =>
 			body,
 		});
 	assert.equal((await post("rules", raw)).status, 401);
+	const form = await fetch(url);
+	assert.equal(form.headers.get("referrer-policy"), "same-origin");
+	const missing = await fetch(url + "login", { method: "POST" });
+	assert.equal(missing.status, 403);
+	assert.equal((await post("login", "", "null")).status, 403);
+	assert.equal((await post("login", "", "https://example.org")).status, 403);
 	const login = await post(
 		"login",
 		new URLSearchParams({ username, password }).toString(),

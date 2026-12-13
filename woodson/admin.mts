@@ -16,7 +16,7 @@ const server = createServer(async (req, res) => {
 	res.setHeader("Cache-Control", "no-store");
 	res.setHeader("X-Frame-Options", "DENY");
 	res.setHeader("X-Content-Type-Options", "nosniff");
-	res.setHeader("Referrer-Policy", "no-referrer");
+	res.setHeader("Referrer-Policy", "same-origin");
 	const end = (code: number, body = "") => {
 		res.writeHead(code, { "Content-Type": "text/html; charset=utf-8" }).end(
 			body,
