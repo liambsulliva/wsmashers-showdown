@@ -93,7 +93,7 @@ test("every format builds and the client defaults to woodson", () => {
 	);
 });
 test("the client lets woodson teams use level 100", () => {
-	const { id } = Dex.formats.get("[Gen 9 Champions] NatDex Woodson Smashers Draft");
+	const { id } = Dex.formats.get("[Gen 9 Champions NatDex] Woodson Smashers Draft");
 	//! the showdown client locks champions formats to level 50 unless the id has natdex or nationaldex
 	assert.match(id, /natdex|nationaldex/);
 });

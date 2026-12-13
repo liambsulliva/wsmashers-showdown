@@ -26,7 +26,7 @@ export const Formats: import('../sim/dex-formats').FormatList = [
 		section: "Featured Tiers",
 	},
 	{
-		name: "[Gen 9 Champions] NatDex Woodson Smashers Draft",
+		name: "[Gen 9 Champions NatDex] Woodson Smashers Draft",
 		mod: 'champions',
 		ruleset: [
 			'Obtainable', 'NatDex Mod', 'Team Preview', 'Cancel Mod', 'Endless Battle Clause',

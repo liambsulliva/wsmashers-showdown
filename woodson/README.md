@@ -1,6 +1,6 @@
 # Woodson Smashers Draft
 
-Choose [Gen 9 Champions] NatDex Woodson Smashers Draft when challenging a player. Both teams bring six Pokémon at level 100. The battle timer is disabled. The validator uses Champions moves with the simulator's National Dex fallback for historical moves.
+Choose [Gen 9 Champions NatDex] Woodson Smashers Draft when challenging a player. Both teams bring six Pokémon at level 100. The battle timer is disabled. The validator uses Champions moves with the simulator's National Dex fallback for historical moves.
 
 ## Edit league rules
 
