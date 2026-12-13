@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { createRequire } from "node:module";
-const { TeamValidator, Teams } = createRequire(import.meta.url)("../dist/sim");
+const { Dex, TeamValidator, Teams } = createRequire(import.meta.url)("../dist/sim");
 const validator = TeamValidator.get("gen9championswoodsonsmashersdraft");
 const set = (spec: string) => {
 	const [pokemon, ability, moves] = spec.split("|");
@@ -69,4 +69,17 @@ test("preserves move restrictions and checks the form selected by the stone", ()
 		const errors = validator.validateSet(set(spec), {});
 		assert.ok(errors?.join(" ").includes(reason), spec + " " + errors);
 	}
+});
+test("every format builds and the client defaults to woodson", () => {
+	const shown = Dex.formats
+		.all()
+		.filter(
+			(f: any) => f.name && (f.searchShow || f.challengeShow || f.tournamentShow),
+		);
+	for (const f of Dex.formats.all()) if (f.name) Dex.formats.getRuleTable(f);
+	assert.ok(!shown.some((f: any) => f.id === "gen9randombattle"));
+	assert.equal(
+		shown.find((f: any) => f.searchShow && f.challengeShow)?.id,
+		"gen9championswoodsonsmashersdraft",
+	);
 });
