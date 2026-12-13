@@ -6,10 +6,38 @@
 'use strict';
 
 const assert = require('assert').strict;
+const dns = require('dns');
+const { mock } = require('node:test');
 const IPTools = require('../../dist/server/ip-tools').IPTools;
 const Utils = require('../../dist/lib/utils').Utils;
 
 describe("IP tools", () => {
+	it('handles native IPv6 connections with and without reverse DNS', async () => {
+		const dnsbl = Config.dnsbl;
+		const restore = () => { Config.dnsbl = dnsbl; };
+		try {
+			Config.dnsbl = true;
+			mock.method(dns.promises, 'reverse', async ip => {
+				if (ip === '2001:db8::1') return ['player.example.org'];
+				if (ip === '2001:db8::2') return [];
+				throw new Error('No PTR record');
+			});
+			const known = await IPTools.lookup('2001:db8::1');
+			assert.equal(known.host, 'player.example.org');
+			assert.equal(known.dnsbl, null);
+			for (const ip of ['2001:db8::2', '2001:db8:1234:5678:abcd:1234:5678:abcd']) {
+				const result = await IPTools.lookup(ip);
+				assert.equal(result.hostType, 'unknown');
+				assert.equal(result.dnsbl, null);
+			}
+			assert.equal(await IPTools.queryDnsbl('::ffff:127.0.0.1'), null);
+			assert.equal((await IPTools.lookup('invalid')).hostType, 'unknown');
+		} finally {
+			mock.restoreAll();
+			restore();
+		}
+	});
+
 	it('should resolve 127.0.0.1 to localhost', async () => {
 		const lookup = await IPTools.lookup('127.0.0.1');
 		assert.equal(lookup.host, 'localhost');

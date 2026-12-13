@@ -345,7 +345,7 @@ export class TeamValidator {
 	readonly toID: (str: any) => ID;
 	constructor(format: string | Format, dex = Dex) {
 		this.format = dex.formats.get(format);
-		if (this.format.id === 'championswoodsonsmashersdraft') {
+		if (this.format.id === 'gen9championswoodsonsmashersdraft') {
 			this.woodson = require('../../woodson/current.mts').snapshot();
 		}
 		if (this.format.effectType !== 'Format') {

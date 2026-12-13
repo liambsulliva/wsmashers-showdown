@@ -19,6 +19,7 @@ const HOSTS_FILE = 'config/hosts.csv';
 const PROXIES_FILE = 'config/proxies.csv';
 
 import * as dns from 'dns';
+import { isIPv4, isIPv6 } from 'net';
 import { FS, Net, Utils } from '../lib';
 
 export interface AddressRange {
@@ -90,6 +91,8 @@ export const IPTools = new class {
 	 */
 	queryDnsbl(ip: string) {
 		if (!Config.dnsbl) return Promise.resolve(null);
+		ip = ip.replace(/^::ffff:/i, '');
+		if (!isIPv4(ip)) return Promise.resolve(null);
 		if (IPTools.dnsblCache.has(ip)) {
 			return Promise.resolve(IPTools.dnsblCache.get(ip) || null);
 		}
@@ -472,7 +475,15 @@ export const IPTools = new class {
 	 * Will not reject; IPs with no RDNS entry will resolve to
 	 * '[byte1].[byte2]?/unknown'.
 	 */
-	getHost(ip: string) {
+	async getHost(ip: string) {
+		if (isIPv6(ip) && this.ipToNumber(ip) === null) {
+			try {
+				const hosts = await dns.promises.reverse(ip);
+				return hosts[0] || 'ipv6?/unknown';
+			} catch {
+				return 'ipv6?/unknown';
+			}
+		}
 		return new Promise<string>(resolve => {
 			if (!ip) {
 				resolve('');
@@ -480,7 +491,10 @@ export const IPTools = new class {
 			}
 
 			const ipNumber = IPTools.ipToNumber(ip);
-			if (ipNumber === null) throw new Error(`Bad IP address: '${ip}'`);
+			if (ipNumber === null) {
+				resolve('invalid?/unknown');
+				return;
+			}
 			for (const range of IPTools.ranges) {
 				if (ipNumber >= range.minIP && ipNumber <= range.maxIP) {
 					resolve(range.host);

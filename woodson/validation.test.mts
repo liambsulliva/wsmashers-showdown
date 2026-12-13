@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { createRequire } from "node:module";
 const { TeamValidator, Teams } = createRequire(import.meta.url)("../dist/sim");
-const validator = TeamValidator.get("championswoodsonsmashersdraft");
+const validator = TeamValidator.get("gen9championswoodsonsmashersdraft");
 const set = (spec: string) => {
 	const [pokemon, ability, moves] = spec.split("|");
 	return Teams.import(

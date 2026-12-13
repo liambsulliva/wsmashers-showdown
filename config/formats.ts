@@ -26,7 +26,7 @@ export const Formats: import('../sim/dex-formats').FormatList = [
 		section: "Featured Tiers",
 	},
 	{
-		name: "[Champions] Woodson Smashers Draft",
+		name: "[Gen 9 Champions] Woodson Smashers Draft",
 		mod: 'champions',
 		searchShow: false,
 		ruleset: [
