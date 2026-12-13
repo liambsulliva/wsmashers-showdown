@@ -102,7 +102,7 @@ export const Rulesets: import('../../../sim/dex-formats').ModdedFormatDataTable 
 					return null;
 				}
 				// Pokemon unavailable in regular NatDex only get their Champions movepool
-				if (this.dex.mod(`gen${this.gen}`).species.get(species.id).natDexTier === 'Illegal') {
+				if (this.woodson || this.dex.mod(`gen${this.gen}`).species.get(species.id).natDexTier === 'Illegal') {
 					return championsProblem;
 				}
 			}
@@ -113,15 +113,16 @@ export const Rulesets: import('../../../sim/dex-formats').ModdedFormatDataTable 
 		onValidateSet(set) {
 			if (!this.ruleTable.has('natdexmod')) return;
 			const species = this.dex.species.get(set.species);
+			const eligible = this.woodson?.permits(this.getValidationSpecies(set).tierSpecies.id);
 			let tier = species.tier;
 			if (tier === 'Illegal') tier = this.dex.mod('gen9').species.get(species.name).natDexTier;
-			if (tier === 'Illegal') {
+			if (!eligible && tier === 'Illegal') {
 				if (this.ruleTable.has(`+pokemon:${species.id}`)) return;
 				return [`${set.name || set.species} does not exist in the National Dex.`];
 			}
 			const requireObtainable = this.ruleTable.has('obtainable');
 			if (requireObtainable) {
-				if (species.natDexTier === "Unreleased") {
+				if (!eligible && species.natDexTier === "Unreleased") {
 					const basePokemon = this.toID(species.baseSpecies);
 					if (this.ruleTable.has(`+pokemon:${species.id}`) || this.ruleTable.has(`+basepokemon:${basePokemon}`) ||
 						this.ruleTable.has('+pokemontag:unobtainable')) {

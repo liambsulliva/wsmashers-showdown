@@ -1,0 +1,15 @@
+{
+ admin off
+ auto_https off
+}
+:8080 {
+ @site host wsmashers.liambsullivan.com
+ handle @site {
+  header X-Content-Type-Options nosniff
+  reverse_proxy showdown:8000 {
+   header_up X-Forwarded-For {http.request.header.CF-Connecting-IP}
+   header_up X-Forwarded-Proto https
+  }
+ }
+ respond 404
+}

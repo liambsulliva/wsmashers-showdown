@@ -332,6 +332,10 @@ export class PokemonSources {
 }
 
 export class TeamValidator {
+	readonly woodson?: {
+		permits: (id: string) => boolean,
+		moves: Set<string>, items: Set<string>, abilities: Set<string>,
+	};
 	readonly format: Format;
 	readonly dex: ModdedDex;
 	readonly gen: number;
@@ -341,6 +345,9 @@ export class TeamValidator {
 	readonly toID: (str: any) => ID;
 	constructor(format: string | Format, dex = Dex) {
 		this.format = dex.formats.get(format);
+		if (this.format.id === 'championswoodsonsmashersdraft') {
+			this.woodson = require('../../woodson/current.mts').snapshot();
+		}
 		if (this.format.effectType !== 'Format') {
 			throw new Error(`format '${format}' should be a 'Format', but was a '${this.format.effectType}'`);
 		}
@@ -1824,6 +1831,7 @@ export class TeamValidator {
 			return `${tierSpecies.name} cannot Gigantamax but is flagged as being able to.`;
 		}
 
+		if (this.woodson?.permits(tierSpecies.id)) return null;
 		let banReason = ruleTable.check('pokemon:' + species.id);
 		if (banReason) {
 			return `${species.name} is ${banReason}.`;

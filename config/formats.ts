@@ -26,6 +26,46 @@ export const Formats: import('../sim/dex-formats').FormatList = [
 		section: "Featured Tiers",
 	},
 	{
+		name: "[Champions] Woodson Smashers Draft",
+		mod: 'champions',
+		searchShow: false,
+		ruleset: [
+			'Obtainable', 'NatDex Mod', 'Team Preview', 'Cancel Mod', 'Endless Battle Clause',
+			'Species Clause', 'Level Clause Mod', 'Sleep Clause Mod', 'Nickname Clause', 'OHKO Clause',
+			'Evasion Clause', 'Z-Move Clause', 'Terastal Clause', 'Dynamax Clause', 'Item Clause = 1',
+			'Min Team Size = 6', 'Min Level = 100',
+		],
+		onValidateSet(set) {
+			const rules = this.woodson!;
+			const { tierSpecies } = this.getValidationSpecies(set);
+			const moves = set.moves.map(this.toID);
+			const errors: string[] = [];
+			if (!rules.permits(tierSpecies.id)) errors.push(tierSpecies.name + " is not eligible for Woodson Smashers.");
+			if (set.gigantamax) errors.push("Gigantamax is banned.");
+			if (rules.items.has(this.toID(set.item))) errors.push(set.item + " is banned.");
+			if (rules.abilities.has(this.toID(set.ability))) errors.push(set.ability + " is banned.");
+			for (const move of moves) {
+				if (rules.moves.has(move.startsWith('hiddenpower') ? 'hiddenpower' : move)) {
+					errors.push(this.dex.moves.get(move).name + " is banned.");
+				}
+			}
+			if (tierSpecies.baseSpecies === 'Greninja' && this.toID(set.ability) === 'battlebond') {
+				errors.push("Greninja cannot use Battle Bond.");
+			}
+			if (['blastoisemega', 'barbaraclemega'].includes(tierSpecies.id) && moves.includes('shellsmash' as ID)) {
+				errors.push(tierSpecies.name + " cannot use Shell Smash.");
+			}
+			if (tierSpecies.id === 'raichumegay' && moves.includes('sing' as ID)) errors.push("Mega Raichu Y cannot use Sing.");
+			if (moves.includes('teleport' as ID) && moves.includes('wish' as ID)) {
+				errors.push("Wish and Teleport cannot share a set.");
+			}
+			if (this.toID(set.species) === 'slowbrogalar' && this.toID(set.item) === 'slowbronite') {
+				errors.push("Galarian Slowbro cannot use Slowbronite.");
+			}
+			return errors;
+		},
+	},
+	{
 		name: "[Gen 9] Random Battle",
 		desc: `Randomized teams of Pok&eacute;mon with sets that are generated to be competitively viable.`,
 		mod: 'gen9',

@@ -1,0 +1,60 @@
+x-isolation: &isolation
+  restart: unless-stopped
+  read_only: true
+  cap_drop: [ALL]
+  security_opt: ["no-new-privileges:true"]
+  pids_limit: 256
+  logging:
+    driver: json-file
+    options:
+      max-size: "10m"
+      max-file: "3"
+services:
+  showdown:
+    <<: *isolation
+    build: .
+    networks: [game]
+    mem_limit: 2g
+    cpus: 2
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,nodev,size=32m
+    volumes:
+      - ./woodson/live:/app/woodson/live:ro
+      - logs:/app/logs
+      - databases:/app/databases
+      - config:/app/config
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:8000/showdown/info').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 30s
+      timeout: 5s
+      start_period: 45s
+  proxy:
+    <<: *isolation
+    image: caddy:2-alpine
+    user: "1000:1000"
+    entrypoint: ["caddy","run","--config","/etc/caddy/Caddyfile","--adapter","caddyfile"]
+    mem_limit: 128m
+    networks: [game, ingress]
+    volumes:
+      - ./woodson/Caddyfile:/etc/caddy/Caddyfile:ro
+    depends_on: [showdown]
+  tunnel:
+    <<: *isolation
+    image: cloudflare/cloudflared:latest
+    user: "${TUNNEL_UID:?Set TUNNEL_UID to the owner of tunnel.token}:65534"
+    command: ["tunnel", "--no-autoupdate", "run", "--token-file", "/run/secrets/tunnel"]
+    volumes:
+      - ./tunnel.token:/run/secrets/tunnel:ro
+    networks: [ingress, outbound]
+    mem_limit: 256m
+    depends_on: [proxy]
+networks:
+  outbound: {}
+  game:
+    internal: true
+  ingress:
+    internal: true
+volumes:
+  logs:
+  databases:
+  config:

@@ -1,0 +1,12 @@
+.git
+.env*
+node_modules
+dist
+logs
+databases
+config/config.js
+woodson/history
+*.token
+*.html.tmp
+*.tsbuildinfo
+woodson/woodson.html

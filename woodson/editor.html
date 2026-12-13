@@ -1,0 +1,356 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Woodson Smashers | Draft rules</title>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        color: #222;
+        font:
+          14px Verdana,
+          Arial,
+          sans-serif;
+        background: #cbd9e7;
+      }
+      header {
+        background: linear-gradient(#edf3f8, #acbfd3);
+        border-bottom: 1px solid #647d95;
+      }
+      .wrap {
+        max-width: 1110px;
+        margin: auto;
+      }
+      header .wrap {
+        display: flex;
+        align-items: end;
+        gap: 18px;
+        padding: 8px 12px 0;
+      }
+      h1 {
+        font: bold italic 22px Arial;
+        color: #294c72;
+        margin: 0 0 8px;
+        letter-spacing: -0.6px;
+      }
+      .room {
+        border: 1px solid #748ca3;
+        border-bottom: none;
+        border-radius: 6px 6px 0 0;
+        padding: 9px 17px;
+        background: #edf2f7;
+        font-weight: bold;
+      }
+      main {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) 250px;
+        gap: 10px;
+        padding: 12px;
+      }
+      section,
+      aside {
+        border: 1px solid #899dae;
+        background: #eef3f8;
+        border-radius: 4px;
+        overflow: hidden;
+      }
+      h2,
+      .line:has(output) {
+        font: bold 14px Verdana;
+        margin: 0;
+        padding: 6px 10px;
+        color: #344e69;
+        background: linear-gradient(#e1ebf4, #cad9e6);
+        border-bottom: 1px solid #9eafbf;
+      }
+      button,
+      select,
+      input {
+        font: inherit;
+        color: inherit;
+        border: 1px solid #888;
+        border-radius: 4px;
+        background: linear-gradient(white, #dedede);
+        padding: 6px 12px;
+      }
+      button,
+      select {
+        cursor: pointer;
+      }
+      button:disabled {
+        color: #666;
+        opacity: 0.65;
+        cursor: default;
+      }
+      button:hover:enabled {
+        border-color: #526c89;
+        background: #e2effc;
+      }
+      :focus-visible {
+        outline: 3px solid #125d9e;
+        outline-offset: -3px;
+      }
+      nav,
+      .filters,
+      footer,
+      .line {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 6px;
+      }
+      nav {
+        justify-content: start;
+        padding: 9px 9px 0;
+        border-bottom: 1px solid #899dae;
+        gap: 2px;
+        background: #dae4ee;
+      }
+      nav button {
+        border-radius: 5px 5px 0 0;
+        margin-bottom: -1px;
+        color: #374e63;
+      }
+      nav button[aria-pressed="true"] {
+        background: #eef3f8;
+        border-bottom-color: #eef3f8;
+        font-weight: bold;
+      }
+      .filters,
+      footer {
+        padding: 9px;
+      }
+      input {
+        min-width: 0;
+        flex: 1;
+        background: white;
+        padding: 7px;
+      }
+      a {
+        color: #255983;
+        font-size: 12px;
+      }
+      #cards {
+        background: white;
+      }
+      #cards button,
+      .stats {
+        display: grid;
+        grid-template-columns: 42px minmax(110px, 1fr) 112px repeat(
+            6,
+            32px
+          ) 78px;
+        align-items: center;
+        text-align: center;
+        width: 100%;
+        padding: 5px 8px;
+        min-height: 37px;
+        border: 0;
+        border-bottom: 1px solid #d8e0e7;
+        border-radius: 0;
+        background: white;
+        font: 13px Arial;
+      }
+      #cards button:nth-child(even) {
+        background: #f6f9fc;
+      }
+      #cards button:hover {
+        background: #e0edff;
+      }
+      #cards b,
+      .stats b {
+        text-align: left;
+        overflow-wrap: anywhere;
+      }
+      #cards button.simple {
+        grid-template-columns: 1fr 80px;
+        padding-left: 15px;
+      }
+      #cards small {
+        color: #982929;
+        font: bold 12px Arial;
+        text-align: right;
+      }
+      #cards [aria-pressed="true"] small {
+        color: #226131;
+      }
+      .stats {
+        min-height: 24px;
+        background: #edf0f3;
+        color: #495566;
+        font-size: 11px;
+      }
+      .stats[hidden] {
+        display: none;
+      }
+      .types {
+        display: flex;
+        gap: 2px;
+      }
+      .types span {
+        font: bold 11px Arial;
+        color: white;
+        border-radius: 3px;
+        width: 51px;
+        padding: 2px 0;
+        background: var(--type);
+        border: 1px solid #0003;
+      }
+      .num {
+        color: #697586;
+        font-size: 11px;
+      }
+      aside {
+        align-self: start;
+        position: sticky;
+        top: 10px;
+      }
+      aside p {
+        font-size: 13px;
+        line-height: 1.5;
+        margin: 10px;
+      }
+      aside > button {
+        width: calc(100% - 20px);
+        margin: 4px 10px;
+      }
+      #save:enabled {
+        background: linear-gradient(#80bd60, #47852e);
+        color: white;
+        border-color: #3f722e;
+        font-weight: bold;
+      }
+      #changes {
+        max-height: 300px;
+        overflow: auto;
+      }
+      #changes .line {
+        padding: 6px;
+        font-size: 12px;
+        background: white;
+        border-bottom: 1px solid #c5cfdd;
+      }
+      #cards:has(.simple) {
+        padding: 0;
+      }
+      @media (max-width: 975px) {
+        main {
+          grid-template-columns: 1fr;
+        }
+        aside {
+          position: static;
+        }
+      }
+      @media (max-width: 640px) {
+        main {
+          padding: 5px;
+        }
+        header .wrap {
+          gap: 7px;
+          justify-content: space-between;
+        }
+        h1 {
+          font-size: 18px;
+        }
+        .room {
+          font-size: 12px;
+          padding: 8px;
+        }
+        nav {
+          padding: 6px 4px 0;
+        }
+        nav button {
+          padding: 8px 6px;
+          font-size: 12px;
+          flex: 1;
+        }
+        .stat {
+          display: none;
+        }
+        #cards button,
+        .stats {
+          grid-template-columns: minmax(80px, 1fr) 99px 71px;
+        }
+        .num {
+          display: none;
+        }
+        #cards button {
+          min-height: 44px;
+        }
+        .types span {
+          font-size: 10px;
+          width: 46px;
+        }
+        input {
+          font-size: 16px;
+        }
+        .filters {
+          padding: 7px;
+        }
+        select {
+          padding: 7px;
+        }
+        #cards b {
+          font-size: 12px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <div class="wrap">
+        <h1>Woodson Smashers</h1>
+        <div class="room">Draft rules</div>
+      </div>
+    </header>
+    <main class="wrap">
+      <section>
+        <nav aria-label="Rule categories"></nav>
+        <div class="filters">
+          <input type="search" aria-label="Search" /><select
+            aria-label="Eligibility"
+          >
+            <option>All</option>
+            <option>Allowed</option>
+            <option>Banned</option>
+            <option>Changed</option>
+          </select>
+        </div>
+        <div class="line">
+          <output id="count"></output
+          ><a href="#review" id="jump">Review changes</a>
+        </div>
+        <div class="stats">
+          <span class="num">Dex</span><b>Pokémon</b><span>Type</span
+          ><span class="stat">HP</span><span class="stat">Atk</span
+          ><span class="stat">Def</span><span class="stat">SpA</span
+          ><span class="stat">SpD</span><span class="stat">Spe</span
+          ><span>Status</span>
+        </div>
+        <div id="cards"></div>
+        <footer>
+          <button id="prev">Previous</button><small id="page"></small
+          ><button id="next">Next</button>
+        </footer>
+      </section>
+      <aside id="review">
+        <h2>Format</h2>
+        <p><strong>[Champions] Woodson Smashers Draft</strong></p>
+        <p>
+          National Dex singles<br />6 vs. 6 at level 100<br />Item Clause, Sleep
+          Clause<br />No battle timer
+        </p>
+        <h2>Proposed changes</h2>
+        <p id="help">Select a row to allow or ban an entry.</p>
+        <div id="changes"></div>
+        <button id="save">Download proposal</button
+        ><button id="reset">Undo all changes</button>
+        <p>Allowed entries still need to pass Champions validation.</p>
+      </aside>
+    </main>
+  </body>
+</html>
