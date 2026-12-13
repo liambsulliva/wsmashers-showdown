@@ -129,10 +129,9 @@
       #cards button,
       .stats {
         display: grid;
-        grid-template-columns: 42px minmax(110px, 1fr) 112px repeat(
-            6,
-            32px
-          ) 78px;
+        grid-template-columns:
+          42px minmax(110px, 1fr) 112px repeat(6, 32px)
+          78px;
         align-items: center;
         text-align: center;
         width: 100%;
@@ -203,7 +202,21 @@
         line-height: 1.5;
         margin: 10px;
       }
-      aside > button {
+      #review {
+        display: flow-root;
+        scroll-margin-top: 12px;
+        outline-offset: -1px;
+      }
+      #review:focus {
+        outline: 1px solid #555;
+        background: #f8f8f8;
+      }
+      #review:focus #review-title {
+        background: linear-gradient(#dce9f6, #b4cce3);
+        color: #243f5a;
+      }
+      aside > button,
+      #review > button {
         width: calc(100% - 20px);
         margin: 4px 10px;
       }
@@ -317,19 +330,26 @@
           ><button id="next">Next</button>
         </footer>
       </section>
-      <aside id="review">
+      <aside>
         <h2>Format</h2>
         <p><strong>[Champions] Woodson Smashers Draft</strong></p>
         <p>
           National Dex singles<br />6 vs. 6 at level 100<br />Item Clause, Sleep
           Clause<br />No battle timer
         </p>
-        <h2>Proposed changes</h2>
-        <p id="help">Select a row to allow or ban an entry.</p>
-        <div id="changes"></div>
-        <button id="save">Download proposal</button
-        ><button id="reset">Undo all changes</button>
-        <p>Allowed entries still need to pass Champions validation.</p>
+        <div
+          id="review"
+          role="region"
+          aria-labelledby="review-title"
+          tabindex="-1"
+        >
+          <h2 id="review-title">Proposed changes</h2>
+          <p id="help">Select a row to allow or ban an entry.</p>
+          <div id="changes"></div>
+          <button id="save">Download proposal</button
+          ><button id="reset">Undo all changes</button>
+          <p>Allowed entries still need to pass Champions validation.</p>
+        </div>
       </aside>
     </main>
   </body>

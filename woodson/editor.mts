@@ -200,6 +200,19 @@ const render = () => {
 		cards.append(card);
 	}
 };
+const review = get("#review");
+get("#jump").onclick = (event) => {
+	event.preventDefault();
+	review.focus({ preventScroll: true });
+	review.scrollIntoView({ block: "nearest" });
+	if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
+		review.getAnimations().forEach((animation) => animation.cancel());
+		review.animate(
+			[{ backgroundColor: "#cedfee" }, { backgroundColor: "#f8f8f8" }],
+			{ duration: 600 },
+		);
+	}
+};
 search.oninput = filter.onchange = () => {
 	page = 0;
 	render();
