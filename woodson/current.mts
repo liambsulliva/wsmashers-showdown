@@ -22,6 +22,17 @@ for (const [name, variants] of Object.entries({
 	for (const variant of variants)
 		names.set(variant, name.replace("_MEGA", "/MEGA"));
 }
+const aliases: Record<string, string> = {
+	terapagos: "TERAPAGOS/TERASTAL",
+	wishiwashi: "WISHIWASHI/SCHOOL",
+	keldeoresolute: "KELDEO/ORDINARY",
+	...Object.fromEntries(
+		[
+			"bug", "dark", "dragon", "electric", "fairy", "fighting", "fire", "flying",
+			"ghost", "grass", "ground", "ice", "poison", "psychic", "rock", "steel", "water",
+		].map(type => [`silvally${type}`, "SILVALLY"]),
+	),
+};
 const store = watchRules(
 	fileURLToPath(new URL("./live", import.meta.url)),
 	() => {
@@ -34,11 +45,19 @@ const id = (s: string) => s.toLowerCase().replace(/[^a-z0-9]/g, "");
 export const snapshot = () => {
 	store.refresh();
 	const data = store.snapshot();
+	const banned = new Set(data.banned);
 	const moves = new Set(data.bannedMoves.map(id));
 	const items = new Set(data.bannedItems.map(id));
 	const abilities = new Set(data.bannedAbilities.map(id));
 	return {
-		permits: (key: string) => data.permits(names.get(key) ?? ""),
+		permits: (key: string) => {
+			const direct = names.get(key);
+			if (direct && data.permits(direct)) return true;
+			const alias = aliases[key];
+			return Boolean(
+				alias && (!direct || !banned.has(direct)) && data.permits(alias),
+			);
+		},
 		moves,
 		items,
 		abilities,

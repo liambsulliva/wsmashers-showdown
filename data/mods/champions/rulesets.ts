@@ -102,7 +102,7 @@ export const Rulesets: import('../../../sim/dex-formats').ModdedFormatDataTable 
 					return null;
 				}
 				// Pokemon unavailable in regular NatDex only get their Champions movepool
-				if (this.woodson || this.dex.mod(`gen${this.gen}`).species.get(species.id).natDexTier === 'Illegal') {
+				if (this.dex.mod(`gen${this.gen}`).species.get(species.id).natDexTier === 'Illegal') {
 					return championsProblem;
 				}
 			}

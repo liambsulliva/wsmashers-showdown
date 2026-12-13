@@ -37,6 +37,11 @@ test("validates six level 100 sets with the league exceptions", () => {
 	for (const spec of [
 		"Landorus-Therian|Intimidate|Earthquake",
 		"Urshifu-Rapid-Strike|Unseen Fist|Surging Strikes",
+		"Slowbro|Regenerator|Teleport",
+		"Terapagos|Tera Shift|Tera Starstorm",
+		"Wishiwashi|Schooling|Surf",
+		"Keldeo|Justified|Secret Sword",
+		"Silvally @ Fire Memory|RKS System|Multi-Attack",
 	]) {
 		assert.equal(validator.validateSet(set(spec), {}), null);
 	}
@@ -46,7 +51,6 @@ test("preserves move restrictions and checks the form selected by the stone", ()
 		["Audino|Regenerator|Protect", "not eligible"],
 		["Kangaskhan @ Kangaskhanite|Scrappy|Protect", "not eligible"],
 		["Baxcalibur|Thermal Exchange|Flamethrower", "can't learn"],
-		["Raichu @ Raichunite Y|Static|Sing", "cannot use Sing"],
 		[
 			"Barbaracle @ Barbaracite|Tough Claws|Shell Smash",
 			"cannot use Shell Smash",
@@ -60,7 +64,6 @@ test("preserves move restrictions and checks the form selected by the stone", ()
 			"Slowbro-Galar @ Slowbronite|Regenerator|Protect",
 			"cannot use Slowbronite",
 		],
-		["Clefable|Magic Guard|Teleport,Wish", "cannot share a set"],
 		[
 			"Baxcalibur @ Quick Claw|Thermal Exchange|Protect",
 			"Quick Claw is banned",
@@ -69,6 +72,12 @@ test("preserves move restrictions and checks the form selected by the stone", ()
 		const errors = validator.validateSet(set(spec), {});
 		assert.ok(errors?.join(" ").includes(reason), spec + " " + errors);
 	}
+	assert.deepEqual(validator.validateSet(set("Raichu @ Raichunite Y|Static|Sing"), {}), [
+		"Mega Raichu Y cannot use Sing.",
+	]);
+	assert.deepEqual(validator.validateSet(set("Clefable|Magic Guard|Teleport,Wish"), {}), [
+		"Wish and Teleport cannot share a set.",
+	]);
 });
 test("every format builds and the client defaults to woodson", () => {
 	const shown = Dex.formats
