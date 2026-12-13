@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { createRequire } from "node:module";
 const { Dex, TeamValidator, Teams } = createRequire(import.meta.url)("../dist/sim");
-const validator = TeamValidator.get("gen9championswoodsonsmashersdraft");
+const validator = TeamValidator.get("gen9championsnatdexwoodsonsmashersdraft");
 const set = (spec: string) => {
 	const [pokemon, ability, moves] = spec.split("|");
 	return Teams.import(
@@ -80,6 +80,11 @@ test("every format builds and the client defaults to woodson", () => {
 	assert.ok(!shown.some((f: any) => f.id === "gen9randombattle"));
 	assert.equal(
 		shown.find((f: any) => f.searchShow && f.challengeShow)?.id,
-		"gen9championswoodsonsmashersdraft",
+		"gen9championsnatdexwoodsonsmashersdraft",
 	);
+});
+test("the client lets woodson teams use level 100", () => {
+	const { id } = Dex.formats.get("[Gen 9 Champions] NatDex Woodson Smashers Draft");
+	//! the showdown client locks champions formats to level 50 unless the id has natdex or nationaldex
+	assert.match(id, /natdex|nationaldex/);
 });

@@ -213,7 +213,7 @@ export class RoomBattleTimer {
 		}
 	}
 	start(requester?: User) {
-		if (Dex.formats.get(this.battle.format).id === 'gen9championswoodsonsmashersdraft') {
+		if (Dex.formats.get(this.battle.format).id === 'gen9championsnatdexwoodsonsmashersdraft') {
 			requester?.sendTo(this.battle.roomid, "|inactiveoff|Woodson Smashers matches have no timer.");
 			return false;
 		}
