@@ -28,7 +28,6 @@ export const Formats: import('../sim/dex-formats').FormatList = [
 	{
 		name: "[Gen 9 Champions] Woodson Smashers Draft",
 		mod: 'champions',
-		searchShow: false,
 		ruleset: [
 			'Obtainable', 'NatDex Mod', 'Team Preview', 'Cancel Mod', 'Endless Battle Clause',
 			'Species Clause', 'Level Clause Mod', 'Sleep Clause Mod', 'Nickname Clause', 'OHKO Clause',
@@ -64,14 +63,6 @@ export const Formats: import('../sim/dex-formats').FormatList = [
 			}
 			return errors;
 		},
-	},
-	{
-		name: "[Gen 9] Random Battle",
-		desc: `Randomized teams of Pok&eacute;mon with sets that are generated to be competitively viable.`,
-		mod: 'gen9',
-		team: 'random',
-		bestOfDefault: true,
-		ruleset: ['PotD', 'Obtainable', 'Species Clause', 'HP Percentage Mod', 'Cancel Mod', 'Sleep Clause Mod', 'Illusion Level Mod'],
 	},
 	{
 		name: "[Gen 9] OU",
