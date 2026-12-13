@@ -15,7 +15,7 @@ services:
     build: .
     networks: [game]
     mem_limit: 2g
-    cpus: 2
+    cpu_shares: 1024
     tmpfs:
       - /tmp:rw,noexec,nosuid,nodev,size=32m
     volumes:
@@ -37,7 +37,7 @@ services:
         TUNNEL_UID: "${TUNNEL_UID}"
     networks: [admin]
     mem_limit: 192m
-    cpus: 0.5
+    cpu_shares: 256
     volumes:
       - ./admin.hashes:/run/secrets/admin:ro
       - ./woodson/live:/editor/live:rw
