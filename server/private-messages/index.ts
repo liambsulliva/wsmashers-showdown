@@ -137,7 +137,7 @@ export const PrivateMessages = new class {
 		return `${Users.globalAuth.get(toID(user))}${user}`;
 	}
 	nextClear(): NodeJS.Timeout {
-		if (!database.isParentProcess) return null!;
+		if (!database.isParentProcess || !Config.usesqlite) return null!;
 		const time = Date.now();
 		// even though we expire once a week atm, we check once a day
 		const nextMidnight = new Date();
