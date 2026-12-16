@@ -18,6 +18,20 @@ for (const [name, variants] of Object.entries({
 		"squawkabillyyellow",
 	],
 	TOXTRICITY: ["toxtricitylowkey"],
+	PIKACHU: [
+		"pikachuoriginal",
+		"pikachuhoenn",
+		"pikachusinnoh",
+		"pikachuunova",
+		"pikachukalos",
+		"pikachualola",
+		"pikachupartner",
+		"pikachuworld",
+	],
+	VIVILLON: ["vivillonfancy", "vivillonpokeball"],
+	POLTEAGEIST: ["polteageistantique"],
+	SINISTCHA: ["sinistchamasterpiece"],
+	ZARUDE: ["zarudedada"],
 })) {
 	for (const variant of variants)
 		names.set(variant, name.replace("_MEGA", "/MEGA"));

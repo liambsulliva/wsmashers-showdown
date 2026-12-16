@@ -346,7 +346,15 @@ export class TeamValidator {
 	constructor(format: string | Format, dex = Dex) {
 		this.format = dex.formats.get(format);
 		if (this.format.id === 'gen9championsnatdexwoodsonsmashersdraft') {
-			this.woodson = require('../../woodson/current.mts').snapshot();
+			const rules: NonNullable<TeamValidator['woodson']> = require('../../woodson/current.mts').snapshot();
+			this.woodson = {
+				...rules,
+				permits: id => {
+					if (rules.permits(id)) return true;
+					const species = this.dex.species.get(id);
+					return !!species.isCosmeticForme && rules.permits(this.toID(species.baseSpecies));
+				},
+			};
 		}
 		if (this.format.effectType !== 'Format') {
 			throw new Error(`format '${format}' should be a 'Format', but was a '${this.format.effectType}'`);

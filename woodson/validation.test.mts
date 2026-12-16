@@ -46,6 +46,26 @@ test("validates six level 100 sets with the league exceptions", () => {
 		assert.equal(validator.validateSet(set(spec), {}), null);
 	}
 });
+test("allows cosmetic forms and keeps forms that play differently out", () => {
+	for (const spec of [
+		"Gastrodon-East|Sticky Hold|Surf",
+		"Vivillon-Icy Snow|Compound Eyes|Hurricane",
+		"Vivillon-Pokeball|Compound Eyes|Hurricane",
+		"Alcremie-Ruby-Cream|Sweet Veil|Dazzling Gleam",
+		"Florges-Blue|Flower Veil|Moonblast",
+		"Furfrou-Dandy|Fur Coat|Return",
+		"Polteageist-Antique|Weak Armor|Shadow Ball",
+		"Sinistcha-Masterpiece|Hospitality|Shadow Ball",
+		"Zarude-Dada|Leaf Guard|Power Whip",
+		"Pikachu-Original|Static|Thunderbolt",
+	]) {
+		const errors = validator.validateSet(set(spec), {});
+		assert.ok(!errors?.join(" ").includes("not eligible"), spec + " " + errors);
+	}
+	for (const id of ["shayminsky", "kyuremblack", "necrozmaduskmane", "calyrexshadow", "mimikyutotem", "pikachustarter"]) {
+		assert.equal(validator.woodson.permits(id), false, id);
+	}
+});
 test("preserves move restrictions and checks the form selected by the stone", () => {
 	for (const [spec, reason] of [
 		["Audino|Regenerator|Protect", "not eligible"],
