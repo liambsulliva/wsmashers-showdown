@@ -489,6 +489,9 @@ export const commands: Chat.ChatCommands = {
 
 		const isOffline = cmd.includes('offline');
 		const msg = isOffline ? `offline ` : ``;
+		if (isOffline && !Chat.PrivateMessages.offlineIsEnabled) {
+			throw new Chat.ErrorMessage(`Offline PMs are currently disabled.`);
+		}
 		if (!isOffline && user.settings.blockPMs === (target || true)) {
 			throw new Chat.ErrorMessage(this.TL`You are already blocking ${msg}private messages! To unblock, use /unblockpms`);
 		}
@@ -535,6 +538,9 @@ export const commands: Chat.ChatCommands = {
 	async unblockpms(target, room, user, connection, cmd) {
 		const isOffline = cmd.includes('offline');
 		const msg = isOffline ? 'offline ' : '';
+		if (isOffline && !Chat.PrivateMessages.offlineIsEnabled) {
+			throw new Chat.ErrorMessage(`Offline PMs are currently disabled.`);
+		}
 		if (isOffline ? !(await Chat.PrivateMessages.getSettings(user.id)) : !user.settings.blockPMs) {
 			throw new Chat.ErrorMessage(this.TL`You are not blocking ${msg}private messages! To block, use /blockpms`);
 		}

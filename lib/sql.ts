@@ -9,6 +9,8 @@ import { FS } from './fs';
 // @ts-ignore in case not installed
 import type { SQLStatement } from 'sql-template-strings';
 
+declare const global: { Config?: { usesqlite?: boolean } };
+
 export const DB_NOT_FOUND = null;
 
 export interface SQLOptions {
@@ -139,13 +141,13 @@ export class SQLDatabaseManager extends QueryProcessManager<DatabaseQuery, any> 
 				}
 				case 'run': {
 					if (!this.database) {
-						return null;
+						return { changes: 0, lastInsertRowid: 0 };
 					}
 					return this.extractStatement(query).run(query.data);
 				}
 				case 'all': {
 					if (!this.database) {
-						return null;
+						return [];
 					}
 					return this.extractStatement(query).all(query.data);
 				}
@@ -209,7 +211,11 @@ export class SQLDatabaseManager extends QueryProcessManager<DatabaseQuery, any> 
 		this.dbReady = true;
 		const { file, extension } = this.options;
 		const Database = getModule();
-		this.database = Database ? new Database(file) : null;
+		try {
+			this.database = Database ? new Database(file) : null;
+		} catch (err) {
+			if (global.Config?.usesqlite) throw err;
+		}
 		if (extension) this.loadExtensionFile(extension);
 	}
 
