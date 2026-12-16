@@ -2123,6 +2123,7 @@ export class GameRoom extends BasicRoom {
 		}
 
 		if (!Config.servertoken) {
+			if (isPrivate) password = (battle.password ||= Replays.generatePassword());
 			try {
 				const { saveReplay, replayUrl } = require('../../woodson/replays.mts');
 				const fullid = await saveReplay({
