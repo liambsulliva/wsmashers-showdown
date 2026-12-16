@@ -1,6 +1,10 @@
 Pokémon Showdown
 ========================================================================
 
+This is my fork of [smogon/pokemon-showdown](https://github.com/smogon/pokemon-showdown). It runs the battle server for the Woodson Smashers draft league at https://wsmashers.liambsullivan.com, and adds the `[Gen 9 Champions NatDex] Woodson Smashers Draft` format.
+
+[woodson/README.md](./woodson/README.md) covers the league's rules, the rules editor and how to deploy the server. The rest of this README comes from the original repository.
+
 Navigation: [Website][1] | **Server repository** | [Client repository][2] | [Dex repository][3]
 
   [1]: http://pokemonshowdown.com/
