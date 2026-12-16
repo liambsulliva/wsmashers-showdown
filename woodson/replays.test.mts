@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { mkdtempSync, rmSync } from "node:fs";
+import { mkdirSync, mkdtempSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { createServer } from "node:http";
 import type { AddressInfo } from "node:net";
 import { tmpdir } from "node:os";
@@ -40,7 +40,7 @@ const withServer = async (
 test("saves and serves public replays as html, json and raw log", async () => {
 	const dir = mkdtempSync(join(tmpdir(), "woodson-replays-"));
 	try {
-		const fullid = saveReplay(sample, dir);
+		const fullid = await saveReplay(sample, dir);
 		assert.equal(fullid, sample.id);
 		assert.equal(
 			replayUrl(fullid, "replay.pokemonshowdown.com"),
@@ -89,13 +89,13 @@ test("saves and serves public replays as html, json and raw log", async () => {
 test("protects private replays behind their password and rejects invalid slugs", async () => {
 	const dir = mkdtempSync(join(tmpdir(), "woodson-replays-"));
 	try {
-		const publicId = saveReplay(sample, dir);
+		const publicId = await saveReplay(sample, dir);
 		assert.equal(publicId, sample.id);
 
-		const hiddenId = saveReplay({ ...sample, private: 1, password: null }, dir);
+		const hiddenId = await saveReplay({ ...sample, private: 1, password: null }, dir);
 		assert.match(hiddenId, new RegExp(`^${sample.id}-[a-z0-9]{31}pw$`));
-		assert.equal(loadReplay(sample.id, null, dir), null);
-		assert.equal(loadReplay(sample.id, "wrongpassword", dir), null);
+		assert.equal(await loadReplay(sample.id, null, dir), null);
+		assert.equal(await loadReplay(sample.id, "wrongpassword", dir), null);
 
 		await withServer(dir, async baseUrl => {
 			assert.equal((await fetch(`${baseUrl}/replays/${sample.id}`)).status, 404);
@@ -114,6 +114,45 @@ test("protects private replays behind their password and rejects invalid slugs",
 			const payload = await jsonRes.json() as Record<string, unknown>;
 			assert.equal("password" in payload, false);
 		});
+	} finally {
+		rmSync(dir, { recursive: true, force: true });
+	}
+});
+
+test("reports failed saves and keeps serving after damaged files", async () => {
+	const dir = mkdtempSync(join(tmpdir(), "woodson-replays-"));
+	try {
+		const file = join(dir, "file");
+		writeFileSync(file, "");
+		await assert.rejects(saveReplay(sample, file));
+		mkdirSync(join(dir, `${sample.id}.json`));
+		await assert.rejects(saveReplay(sample, dir));
+		assert.deepEqual(readdirSync(dir).filter(name => name.endsWith(".tmp")), []);
+
+		writeFileSync(join(dir, "gen9ou-1.json"), "{");
+		writeFileSync(
+			join(dir, "gen9ou-2.json"),
+			JSON.stringify({ ...sample, id: "gen9ou-2", players: null }),
+		);
+		const publicId = await saveReplay({ ...sample, id: "gen9ou-3" }, dir);
+		await withServer(dir, async baseUrl => {
+			assert.equal((await fetch(`${baseUrl}/replays/${sample.id}`)).status, 404);
+			assert.equal((await fetch(`${baseUrl}/replays/gen9ou-1`)).status, 404);
+			assert.equal((await fetch(`${baseUrl}/replays/gen9ou-2`)).status, 500);
+			assert.equal((await fetch(`${baseUrl}/replays/${publicId}`)).status, 200);
+		});
+	} finally {
+		rmSync(dir, { recursive: true, force: true });
+	}
+});
+
+test("keeps the last save when saves of one battle overlap", async () => {
+	const dir = mkdtempSync(join(tmpdir(), "woodson-replays-"));
+	try {
+		const early = saveReplay({ ...sample, log: "early".repeat(2_000_000) }, dir);
+		const final = saveReplay({ ...sample, log: "final" }, dir);
+		await Promise.all([early, final]);
+		assert.equal((await loadReplay(sample.id, null, dir))?.log, "final");
 	} finally {
 		rmSync(dir, { recursive: true, force: true });
 	}

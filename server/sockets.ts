@@ -341,7 +341,12 @@ export class ServerStream extends Streams.ObjectReadWriteStream<string> {
 			const cssServer = new StaticServer('./config');
 			const avatarServer = new StaticServer('./config/avatars');
 			const staticServer = new StaticServer('./server/static');
-			const { serveReplay } = require('../../woodson/replays.mts');
+			let serveReplay: ((...args: unknown[]) => boolean) | undefined;
+			try {
+				({ serveReplay } = require('../../woodson/replays.mts'));
+			} catch (e) {
+				crashlogger(e, `Socket process ${process.pid}`);
+			}
 			const staticRequestHandler = (req: http.IncomingMessage, res: http.ServerResponse) => {
 				// console.log(`static rq: ${req.socket.remoteAddress}:${req.socket.remotePort} -> ${req.socket.localAddress}:${req.socket.localPort} - ${req.method} ${req.url} ${req.httpVersion} - ${req.rawHeaders.join('|')}`);
 				req.resume();
@@ -349,7 +354,7 @@ export class ServerStream extends Streams.ObjectReadWriteStream<string> {
 					if (config.customhttpresponse?.(req, res)) {
 						return;
 					}
-					if (serveReplay(req, res, undefined, Config.routes?.replays)) {
+					if (serveReplay?.(req, res, undefined, Config.routes?.replays)) {
 						return;
 					}
 

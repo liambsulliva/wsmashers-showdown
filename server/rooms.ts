@@ -2125,7 +2125,7 @@ export class GameRoom extends BasicRoom {
 		if (!Config.servertoken) {
 			try {
 				const { saveReplay, replayUrl } = require('../../woodson/replays.mts');
-				const fullid = saveReplay({
+				const fullid = await saveReplay({
 					id,
 					log,
 					players: battle.players.map(p => p.name),

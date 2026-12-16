@@ -1,5 +1,5 @@
 import { randomBytes, randomInt, timingSafeEqual } from "node:crypto";
-import { mkdirSync, readFileSync, renameSync, unlinkSync, writeFileSync } from "node:fs";
+import { mkdir, readFile, rename, unlink, writeFile } from "node:fs/promises";
 import type { IncomingMessage, ServerResponse } from "node:http";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -53,7 +53,22 @@ export const replayUrl = (fullid: string, route?: string) => {
 	return `https://${base.replace(/\/+$/, "")}/${fullid}`;
 };
 
-export const saveReplay = (input: LocalReplayInput, directory = defaultDirectory) => {
+const writeRecord = async (record: StoredReplay, directory: string) => {
+	await mkdir(directory, { recursive: true });
+	const temp = join(directory, `.${record.id}.${process.pid}.${randomBytes(4).toString("hex")}.tmp`);
+	try {
+		await writeFile(temp, JSON.stringify(record), "utf8");
+		await rename(temp, join(directory, `${record.id}.json`));
+	} catch (error) {
+		await unlink(temp).catch(() => {});
+		throw error;
+	}
+};
+
+// write one at a time, so a slow early save can't replace the final log
+let lastWrite: Promise<void> = Promise.resolve();
+
+export const saveReplay = async (input: LocalReplayInput, directory = defaultDirectory) => {
 	if (!idPattern.test(input.id)) {
 		throw new Error(`Invalid replay id: ${input.id}`);
 	}
@@ -77,30 +92,21 @@ export const saveReplay = (input: LocalReplayInput, directory = defaultDirectory
 		private: input.private,
 		password,
 	};
-	mkdirSync(directory, { recursive: true });
-	const target = join(directory, `${input.id}.json`);
-	const temp = join(directory, `.${input.id}.${process.pid}.${randomBytes(4).toString("hex")}.tmp`);
-	try {
-		writeFileSync(temp, JSON.stringify(record), "utf8");
-		renameSync(temp, target);
-	} catch (error) {
-		try {
-			unlinkSync(temp);
-		} catch {}
-		throw error;
-	}
+	const write = lastWrite.then(() => writeRecord(record, directory));
+	lastWrite = write.catch(() => {});
+	await write;
 	return password ? `${input.id}-${password}pw` : input.id;
 };
 
-export const loadReplay = (
+export const loadReplay = async (
 	id: string,
 	password: string | null,
 	directory = defaultDirectory,
-): StoredReplay | null => {
+): Promise<StoredReplay | null> => {
 	if (!idPattern.test(id)) return null;
 	let raw: string;
 	try {
-		raw = readFileSync(join(directory, `${id}.json`), "utf8");
+		raw = await readFile(join(directory, `${id}.json`), "utf8");
 	} catch {
 		return null;
 	}
@@ -209,6 +215,66 @@ const sendResponse = (
 	res.end(buffer);
 };
 
+const sendReplay = async (
+	req: IncomingMessage,
+	res: ServerResponse,
+	pathname: string,
+	directory: string,
+	route?: string,
+) => {
+	const parsed = pathname.startsWith("/replays/") ? parseSlug(pathname.slice(9)) : null;
+	if (!parsed) {
+		sendResponse(req, res, 404, { "Content-Type": "text/plain; charset=utf-8" }, "Replay not found\n");
+		return;
+	}
+	const replay = await loadReplay(parsed.id, parsed.password, directory);
+	if (!replay) {
+		sendResponse(req, res, 404, { "Content-Type": "text/plain; charset=utf-8" }, "Replay not found\n");
+		return;
+	}
+	const fullid = replay.password ? `${replay.id}-${replay.password}pw` : replay.id;
+	const cacheControl = replay.private ? "private, no-store" : "no-cache";
+	if (parsed.format === "json") {
+		const { password: _password, ...publicFields } = replay;
+		sendResponse(
+			req,
+			res,
+			200,
+			{
+				"Content-Type": "application/json; charset=utf-8",
+				"Cache-Control": cacheControl,
+				"Access-Control-Allow-Origin": "*",
+			},
+			JSON.stringify(publicFields),
+		);
+		return;
+	}
+	if (parsed.format === "log") {
+		sendResponse(
+			req,
+			res,
+			200,
+			{
+				"Content-Type": "text/plain; charset=utf-8",
+				"Cache-Control": cacheControl,
+				"Access-Control-Allow-Origin": "*",
+			},
+			replay.log,
+		);
+		return;
+	}
+	sendResponse(
+		req,
+		res,
+		200,
+		{
+			"Content-Type": "text/html; charset=utf-8",
+			"Cache-Control": cacheControl,
+		},
+		renderReplayPage(replay, fullid, route),
+	);
+};
+
 export const serveReplay = (
 	req: IncomingMessage,
 	res: ServerResponse,
@@ -235,56 +301,9 @@ export const serveReplay = (
 		);
 		return true;
 	}
-	const parsed = pathname.startsWith("/replays/") ? parseSlug(pathname.slice(9)) : null;
-	if (!parsed) {
-		sendResponse(req, res, 404, { "Content-Type": "text/plain; charset=utf-8" }, "Replay not found\n");
-		return true;
-	}
-	const replay = loadReplay(parsed.id, parsed.password, directory);
-	if (!replay) {
-		sendResponse(req, res, 404, { "Content-Type": "text/plain; charset=utf-8" }, "Replay not found\n");
-		return true;
-	}
-	const fullid = replay.password ? `${replay.id}-${replay.password}pw` : replay.id;
-	const cacheControl = replay.private ? "private, no-store" : "no-cache";
-	if (parsed.format === "json") {
-		const { password: _password, ...publicFields } = replay;
-		sendResponse(
-			req,
-			res,
-			200,
-			{
-				"Content-Type": "application/json; charset=utf-8",
-				"Cache-Control": cacheControl,
-				"Access-Control-Allow-Origin": "*",
-			},
-			JSON.stringify(publicFields),
-		);
-		return true;
-	}
-	if (parsed.format === "log") {
-		sendResponse(
-			req,
-			res,
-			200,
-			{
-				"Content-Type": "text/plain; charset=utf-8",
-				"Cache-Control": cacheControl,
-				"Access-Control-Allow-Origin": "*",
-			},
-			replay.log,
-		);
-		return true;
-	}
-	sendResponse(
-		req,
-		res,
-		200,
-		{
-			"Content-Type": "text/html; charset=utf-8",
-			"Cache-Control": cacheControl,
-		},
-		renderReplayPage(replay, fullid, route),
-	);
+	sendReplay(req, res, pathname, directory, route).catch(() => {
+		if (res.headersSent) res.destroy();
+		else sendResponse(req, res, 500, { "Content-Type": "text/plain; charset=utf-8" }, "Replay unavailable\n");
+	});
 	return true;
 };
