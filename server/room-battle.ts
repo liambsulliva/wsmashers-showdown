@@ -54,7 +54,6 @@ const DISCONNECTION_BANK_TIME = 300;
 
 // time after a player disabling the timer before they can re-enable it
 const TIMER_COOLDOWN = 20 * SECONDS;
-const LOCKDOWN_PERIOD = 30 * 60 * 1000; // 30 minutes
 
 export class RoomBattlePlayer extends RoomGamePlayer<RoomBattle> {
 	readonly slot: SideID;
@@ -823,16 +822,6 @@ export class RoomBattle extends RoomGame<RoomBattlePlayer> {
 				break;
 			}
 			player?.sendRoom(lines[2]);
-			break;
-		}
-
-		case 'error': {
-			if (process.uptime() * 1000 < LOCKDOWN_PERIOD) {
-				const error = new Error();
-				error.stack = lines.slice(1).join('\n');
-				// lock down the server
-				Rooms.global.startLockdown(error);
-			}
 			break;
 		}
 
