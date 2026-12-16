@@ -171,6 +171,7 @@ export function writeStats(line: string) {
 	const date = new Date();
 	const month = Chat.toTimestamp(date).split(' ')[0].split('-', 2).join('-');
 	try {
+		Monitor.logPath('tickets').mkdirpSync();
 		Monitor.logPath(`tickets/${month}.tsv`).appendSync(line + '\n');
 	} catch (e: any) {
 		if (e.code !== 'ENOENT') throw e;
@@ -508,6 +509,7 @@ export class HelpTicket extends Rooms.SimpleRoomGame {
 			recommended: ticket.recommended,
 		};
 		const date = Chat.toTimestamp(new Date()).split(' ')[0];
+		Monitor.logPath('tickets').mkdirpSync();
 		void Monitor.logPath(`tickets/${date.slice(0, -3)}.jsonl`).append(JSON.stringify(entry) + '\n');
 	}
 
