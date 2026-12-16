@@ -57,7 +57,7 @@ services:
     <<: *isolation
     image: cloudflare/cloudflared:latest
     user: "${TUNNEL_UID:?Set TUNNEL_UID to the owner of tunnel.token}:65534"
-    command: ["tunnel", "--no-autoupdate", "run", "--token-file", "/run/secrets/tunnel"]
+    command: ["tunnel", "--no-autoupdate", "--protocol", "http2", "run", "--token-file", "/run/secrets/tunnel"]
     volumes:
       - ./tunnel.token:/run/secrets/tunnel:ro
     networks: [ingress, outbound]
