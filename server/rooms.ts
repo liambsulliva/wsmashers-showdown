@@ -2122,9 +2122,35 @@ export class GameRoom extends BasicRoom {
 			return;
 		}
 
+		if (!Config.servertoken) {
+			try {
+				const { saveReplay, replayUrl } = require('../../woodson/replays.mts');
+				const fullid = saveReplay({
+					id,
+					log,
+					players: battle.players.map(p => p.name),
+					format: format.name,
+					formatid: format.id,
+					uploadtime: Math.trunc(Date.now() / 1000),
+					private: hidden,
+					password,
+				});
+				const url = replayUrl(fullid, Config.routes.replays);
+				connection?.popup(
+					`|html|<p>Your replay has been uploaded! It's available at:</p><p> ` +
+					`<a class="no-panel-intercept" href="${url}" target="_blank">${url}</a> ` +
+					`<copytext value="${url}">Copy</copytext>`
+				);
+			} catch (e) {
+				connection?.popup(`Your replay could not be saved: ${e}`);
+				throw e;
+			}
+			return;
+		}
+
 		// Otherwise, (we're probably a side server), upload the replay through LoginServer
 
-		const [result] = await LoginServer.request('addreplay', {
+		const [result, err] = await LoginServer.request('addreplay', {
 			id,
 			log,
 			players: battle.players.map(p => p.name).join(','),
@@ -2140,6 +2166,10 @@ export class GameRoom extends BasicRoom {
 		}
 
 		const fullid = result?.replayid;
+		if (err || !fullid) {
+			connection?.popup(`Your replay could not be uploaded${err ? `: ${err.message}` : '.'}`);
+			return;
+		}
 		const url = `https://${Config.routes.replays}/${fullid}`;
 		connection?.popup(
 			`|html|<p>Your replay has been uploaded! It's available at:</p><p> ` +
