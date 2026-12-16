@@ -8,6 +8,7 @@ module.exports = {
 	watchconfig: false,
 	proxyip: ["172.16.0.0/12", "192.168.0.0/16", "10.0.0.0/8"],
 	loginserver: "https://play.pokemonshowdown.com/",
+	noNetRequests: true,
 	subprocesses: {
 		network: 1,
 		simulator: 1,

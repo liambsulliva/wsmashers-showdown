@@ -477,6 +477,7 @@ export const IPTools = new class {
 	 */
 	async getHost(ip: string) {
 		if (isIPv6(ip) && this.ipToNumber(ip) === null) {
+			if (Config.noNetRequests) return 'ipv6?/unknown';
 			try {
 				const hosts = await dns.promises.reverse(ip);
 				return hosts[0] || 'ipv6?/unknown';
@@ -500,6 +501,10 @@ export const IPTools = new class {
 					resolve(range.host);
 					return;
 				}
+			}
+			if (Config.noNetRequests) {
+				resolve(`${ip.split('.').slice(0, 2).join('.')}?/unknown`);
+				return;
 			}
 			dns.reverse(ip, (err, hosts) => {
 				if (err) {
